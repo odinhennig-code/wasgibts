@@ -511,8 +511,8 @@ details.faq p{margin:0 0 14px;color:var(--muted);font-size:0.8235rem}
 :root[data-theme="dark"] .pick{background:#1E5A38}
 
 /* ---------- Oberer Rand: Inhalt läuft sauber unter Uhrzeit und Dynamic Island durch ---------- */
-#topfade{position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:30;pointer-events:none;
-  background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+#topfade{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 10px);z-index:30;pointer-events:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 55%,transparent) 62%,transparent);
   opacity:0;transition:opacity .25s}
 #topfade.on{opacity:1}
 .framed #topfade{display:none}
@@ -1243,12 +1243,15 @@ html.framed[data-emu="off"] #homebar{opacity:0}
 .adv-door.locked .ad-f{filter:saturate(.6) brightness(.85)}
 .adv-out{margin-top:16px;animation:rise .5s both}.adv-day{font-size:0.7059rem;font-weight:700;color:var(--herb);letter-spacing:.1em;text-transform:uppercase;margin:0 2px 8px}
 .adv-tip{margin-top:10px;font-weight:600;line-height:1.45;background:var(--yolk-soft)}
-#snow{position:absolute;inset:0;z-index:31;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,rgba(0,0,0,.35));mask-image:linear-gradient(#000 55%,rgba(0,0,0,.35))}
+/* Die Schnee-Leinwand liegt über dem ganzen Bildschirm – oben bis unter die
+   Dynamic Island, unten weicht sie der Tab-Leiste. */
+#snow{position:absolute;inset:0;width:100%;height:100%;z-index:31;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 55%,rgba(0,0,0,.35));mask-image:linear-gradient(#000 55%,rgba(0,0,0,.35))}
 .framed #snow{border-radius:53px}
-#snow i{position:absolute;left:var(--x);top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 4px rgba(255,255,255,.8);opacity:var(--o,.85);animation:snowFall var(--d) linear var(--t) infinite}
-:root.advent:not([data-theme="dark"]) #snow i{background:#c9d6e2}
-@media (prefers-color-scheme: dark){:root.advent:not([data-theme="light"]) #snow i{background:#fff}}
-@keyframes snowFall{0%{transform:translate(0,0)}50%{transform:translate(var(--w),55vh)}100%{transform:translate(calc(var(--w) * -.5 + 20px),110vh)}}
+/* Flockenfarbe: am Tag ein kühles Blauweiß, nachts reines Weiß. */
+:root.advent{--flocke:201,214,226}
+:root.advent[data-theme="dark"]{--flocke:255,255,255}
+@media (prefers-color-scheme: dark){:root.advent:not([data-theme="light"]){--flocke:255,255,255}}
 @media (prefers-reduced-motion: reduce){ #snow,.wrapped-card .wc-glow,.adv-glow{display:none} .view .stack>*,.view .list>*{animation:none} }
 .cook{grid-template-columns:minmax(0,1fr)}
 .ck-top{min-width:0}
@@ -2009,3 +2012,18 @@ html.xt-on #tabbar{z-index:1}
 .fest-d b{display:block;font-family:var(--f-display);font-weight:700;font-size:1rem}
 .fest-d small{display:block;color:var(--muted);font-weight:700;font-size:0.76rem;margin-top:1px}
 .fest-row .rc{width:100%;box-shadow:none;background:var(--surface-2)}
+
+/* ===================== 5.3.1 · Ganz oben ist nichts =====================
+   Die Statusleiste ist durchsichtig, die App beginnt am echten Bildschirm-
+   rand. Im Advent liegt dort ein Hauch Nachthimmel – kein Balken, nur ein
+   Verlauf, der nach unten verschwindet. So bleibt die weiße Uhrzeit lesbar
+   und der Schnee fällt aus dem Dunkeln über die Dynamic Island. */
+#sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 18px);
+  z-index:29;pointer-events:none;transition:opacity .5s;
+  background:linear-gradient(180deg,rgba(42,36,32,.42) 0%,rgba(42,36,32,.26) 48%,rgba(42,36,32,.07) 78%,rgba(42,36,32,0) 100%)}
+/* Im Advent ein Hauch Nachthimmel – grüner und etwas tiefer. */
+:root.advent #sky{background:linear-gradient(180deg,rgba(13,26,21,.72) 0%,rgba(13,26,21,.56) 48%,rgba(13,26,21,.16) 78%,rgba(13,26,21,0) 100%)}
+/* Nachts ist der Hintergrund schon dunkel – dann braucht es gar nichts. */
+:root[data-theme="dark"] #sky{opacity:0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #sky{opacity:0}}
+.framed #sky{display:none}

@@ -829,8 +829,12 @@ function viewFamily(){
 }
 
 /* ---------- Reiter „Mehr" ---------- */
-const VERSION = '5.3.1';
+const VERSION = '5.3.2';
 const CHANGELOG = [
+  { v:'5.3.2', d:'29. November 2026', items:[
+    'Neu: Ganz oben ist jetzt nichts mehr: Die App beginnt am echten Bildschirmrand, hinter Uhrzeit und Dynamic Island ist alles durchsichtig, kein Balken und kein Rand',
+    'Neu: Neuer Schnee: drei Ebenen, weiche Flocken und ein Wind, der auf- und abschwillt. Er fällt jetzt von ganz oben über die Dynamic Island hinweg',
+    'Behoben: Beim Start wusste die App noch nicht, dass die Adventszeit schon am 1. Advent beginnt – die Farben sprangen kurz um'] },
   { v:'5.3.1', d:'29. November 2026', items:[
     'Schöner: Auf „Heute“ steht jetzt ein echter Adventskranz mit Tannengrün, roten Beeren und flackernden Kerzen',
     'Schöner: Türchen springen jetzt mit goldenen Funken und kleinem Ruckeln auf',
@@ -3442,11 +3446,75 @@ function ensureLights(){
     nb.appendChild(l); }
   if (!on && l) l.remove();
 }
-/* ---------- Schnee im Advent ---------- */
+/* ---------- Schnee im Advent ----------
+   Drei Ebenen auf einer Leinwand: hinten viele kleine, langsame Flocken,
+   vorne wenige große und unscharfe, dazu ein Wind, der auf- und abschwillt.
+   Die Leinwand liegt über dem ganzen Bildschirm – also auch ganz oben
+   hinter der Uhrzeit und der Dynamic Island, wo jetzt nichts mehr im Weg ist. */
+let SNOW = null;
+
+/* Eine weiche Flocke einmal vorzeichnen und danach nur noch kopieren –
+   das ist viel schneller, als jede Flocke einzeln zu malen. */
+function snowSprite(r, rgb){
+  const k = document.createElement('canvas'), s = Math.ceil(r * 2 + 4) * 2;
+  k.width = k.height = s;
+  const g = k.getContext('2d'), gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, `rgba(${rgb},1)`);
+  gr.addColorStop(r > 3 ? .25 : .6, `rgba(${rgb},.85)`);
+  gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+  return k;
+}
+function snowStop(){
+  if (!SNOW) return;
+  cancelAnimationFrame(SNOW.raf);
+  removeEventListener('resize', SNOW.fit);
+  SNOW.c.remove(); SNOW = null;
+}
 function ensureSnow(){
-  const on = adOn() && !sophiaOn() && !UI.cook; let s = $('#snow');
-  if (on && !s){ s = document.createElement('div'); s.id = 'snow'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = Array.from({ length:30 }, (_, i) => `<i style="--x:${(i * 47) % 100}%;--d:${10 + (i * 7) % 9}s;--t:-${((i * 1.9) % 17).toFixed(1)}s;--s:${2 + (i * 5) % 4}px;--o:${(.45 + (i * 3 % 5) / 10).toFixed(2)};--w:${((i % 5) - 2) * 12}px"></i>`).join(''); $('#screen').appendChild(s); }
-  if (!on && s) s.remove();
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const on = adOn() && !sophiaOn() && !UI.cook && !ruhig;
+  const screen = $('#screen');
+  if (!on || !screen){ snowStop(); ensureLights(); return; }
+  if (SNOW){ ensureLights(); return; }
+
+  const c = document.createElement('canvas');
+  c.id = 'snow'; c.setAttribute('aria-hidden', 'true');
+  screen.appendChild(c);
+  const cx = c.getContext('2d');
+  const rgb = (getComputedStyle(document.documentElement).getPropertyValue('--flocke') || '255,255,255').trim();
+  const spr = [1, 1.8, 3, 5].map(r => snowSprite(r, rgb));
+  /* Auf alten Handys reicht die halbe Auflösung – man sieht keinen Unterschied. */
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const fit = () => { const b = screen.getBoundingClientRect(); c.width = Math.max(1, b.width * dpr); c.height = Math.max(1, b.height * dpr); };
+  fit(); addEventListener('resize', fit);
+
+  /* 70 Flocken: 35 hinten, 27 in der Mitte, 8 ganz vorne. */
+  const F = Array.from({ length: 70 }, (_, i) => {
+    const L = i < 35 ? 0 : i < 62 ? 1 : 2;
+    return { x: Math.random(), y: Math.random(), L,
+             k: L === 0 ? 0 : L === 1 ? 1 + (Math.random() < .5 ? 1 : 0) : 3,
+             v: [.015, .035, .07][L] * (.7 + Math.random() * .6),
+             o: [.35, .8, .4][L], p: Math.random() * 6 };
+  });
+  let last = 0, t = 0;
+  const loop = now => {
+    SNOW.raf = requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+    const wind = .008 * Math.sin(t * .15) + .004 * Math.sin(t * .5);
+    cx.clearRect(0, 0, c.width, c.height);
+    F.forEach(f => {
+      f.y += f.v * dt; f.x += wind * (f.L + 1) * dt; f.p += dt;
+      if (f.y > 1.03){ f.y = -.03; f.x = Math.random(); }
+      if (f.x > 1.05) f.x = -.05;
+      if (f.x < -.05) f.x = 1.05;
+      const S = spr[f.k], px = (f.x + Math.sin(f.p) * .01) * c.width, py = f.y * c.height;
+      cx.globalAlpha = f.o;
+      cx.drawImage(S, px - S.width / 2, py - S.height / 2);
+    });
+    cx.globalAlpha = 1;
+  };
+  SNOW = { c, fit, raf: requestAnimationFrame(loop) };
   ensureLights();
 }
 
