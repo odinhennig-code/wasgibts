@@ -829,8 +829,13 @@ function viewFamily(){
 }
 
 /* ---------- Reiter „Mehr" ---------- */
-const VERSION = '5.3';
+const VERSION = '5.3.1';
 const CHANGELOG = [
+  { v:'5.3.1', d:'29. November 2026', items:[
+    'Schöner: Auf „Heute“ steht jetzt ein echter Adventskranz mit Tannengrün, roten Beeren und flackernden Kerzen',
+    'Schöner: Türchen springen jetzt mit goldenen Funken und kleinem Ruckeln auf',
+    'Neu im Advents-Look: eine bunte Lichterkette oben, Schnee auf dem ganzen Bildschirm und ein festlicher Startbildschirm',
+    'Behoben: Bei Familie › Neuigkeiten stand statt dem Profilbild ein langer Text („data:image …“) – jetzt siehst du das Bild'] },
   { v:'5.3', d:'27. November 2026', items:[
     'Neu: Weihnachten in der App: Der Advents-Look startet jetzt schon am 1. Advent, nicht erst im Dezember. Auf „Heute“ brennt ein Adventskranz – jeden Sonntag eine Kerze mehr – und zählt, wie oft du noch bis Heiligabend schlafen musst',
     'Neu: 15 Weihnachtsrezepte: Kartoffelsalat mit Würstchen, Raclette, Käsefondue, Weihnachtsgans, Apfelrotkohl, Grünkohl, Rouladen, Vanillekipferl, Zimtsterne, Ausstechplätzchen, Lebkuchen, Bratapfel, Christstollen, Kinderpunsch und Spekulatius-Tiramisu',
@@ -2843,7 +2848,12 @@ applyAccent(); setInterval(applyAccent, 60e3);
     const c = sp.querySelector('.s2-claim'); if (c) c.textContent = 'Schön, dass du da bist 🤍';
   }
   else if (partyOn()){ const c = sp.querySelector('.s2-claim'); if (c) c.textContent = Date.now() < PARTY.at ? '🎉 Heute 20 Uhr: das große Update!' : '🥳 Das große Update ist da!'; setFood(['🎉','🎊','🥳','🎈','✨','🍕']); }
-  else if (hwOn() || adOn()){ setFood(adOn() ? ['🎄','⭐','🍪','🎁','❄️','🦌'] : ['🎃','🦇','🍬','👻','🕸️','🍂']); }
+  else if (hwOn() || adOn()){ setFood(adOn() ? ['🎄','⭐','🍪','🎁','❄️','🦌'] : ['🎃','🦇','🍬','👻','🕸️','🍂']);
+    if (adOn()){ const c = sp.querySelector('.s2-claim'); if (c) c.textContent = 'Eine schöne Adventszeit! \u2728';
+      sp.querySelectorAll('.s2-slot i').forEach((x, i) => { x.textContent = ['Plätzchen?', 'Gans?', 'Raclette?', 'heute?'][i] || x.textContent; });
+      const f = document.createElement('div'); f.className = 'sp-flakes'; f.setAttribute('aria-hidden', 'true');
+      f.innerHTML = Array.from({ length:26 }, (_, i) => `<i style="--x:${(i * 41) % 100}%;--d:${3.5 + (i * 7) % 4}s;--t:-${((i * .9) % 5).toFixed(1)}s;--s:${3 + (i * 5) % 4}px"></i>`).join('');
+      sp.prepend(f); } }
   let done = false;
   const hide = () => { if (done) return; done = true; sp.classList.add('gone'); root.classList.remove('splashing'); applyTheme.last = null; applyTheme(); };
   // Nur beim ersten Öffnen zeigen – nicht noch einmal, wenn die App sich für ein Update kurz neu lädt
@@ -3047,7 +3057,7 @@ function feedHtml(){
   shown.forEach(g => { const d = day(g.t), p = prof(g.who);
     if (d !== lastDay){ if (lastDay) html += '</div>'; html += `<div class="feed-day">${d}</div><div class="list feed">`; lastDay = d; }
     const time = new Date(g.t).toLocaleTimeString(LOCALE, { hour:'2-digit', minute:'2-digit' });
-    html += `<div class="row"><span class="avatar sm">${p.avatar || '🙂'}</span><span class="grow"><span><b>${esc(p.name || 'Jemand')}</b> ${feedText(g)}</span></span><span class="feed-t">${FEED_IC[g.k]} ${time}</span></div>`; });
+    html += `<div class="row"><span class="avatar sm">${avIn(p)}</span><span class="grow"><span><b>${esc(p.name || 'Jemand')}</b> ${feedText(g)}</span></span><span class="feed-t">${FEED_IC[g.k]} ${time}</span></div>`; });
   html += '</div>';
   return `<div class="h2">Neuigkeiten</div>${html}${groups.length > 5 ? `<button class="linkbtn feed-more" data-action="feed-all">${UI.feedAll ? 'Weniger anzeigen' : `${groups.length - 5} weitere anzeigen`}</button>` : ''}`;
 }
@@ -3296,6 +3306,25 @@ function advRecipe(n){
 /* Alle Weihnachtsrezepte – Hauptgerichte zuerst, Süßes danach. */
 function xmasRezepte(){ const a = RX().filter(r => r.w);
   return [...a.filter(r => r.meal !== 'suess'), ...a.filter(r => r.meal === 'suess')]; }
+/* Adventskranz: Tannenring mit Beeren, vier Kerzen – so viele brennen, wie Advente vorbei sind.
+   Reihenfolge: vorne links, hinten links, hinten rechts, vorne rechts. */
+function kranzSvg(k){
+  const C = [[26, 54, 26, 1], [55, 41, 21, 2], [85, 41, 21, 3], [114, 54, 26, 4]];
+  const kerze = ([x, y, h, n]) => { const an = n <= k, w = h > 22 ? 11 : 9, top = y - h;
+    return `<g class="${an ? 'an' : 'aus'}"><rect x="${x - w / 2}" y="${top}" width="${w}" height="${h}" rx="2.5" fill="url(#xwK)"/>
+      <rect x="${x - w / 2 + 1.5}" y="${top + 2}" width="2" height="${h - 5}" rx="1" fill="#fff" opacity=".28"/>
+      <path d="M${x} ${top} v-3" stroke="#3a2a1a" stroke-width="1.3" stroke-linecap="round"/>
+      ${an ? `<circle class="xw-halo" cx="${x}" cy="${top - 8}" r="9" fill="url(#xwH)"/><path class="xw-fl" d="M${x} ${top - 15} C${x + 5} ${top - 9} ${x + 4} ${top - 3} ${x} ${top - 2.5} C${x - 4} ${top - 3} ${x - 5} ${top - 9} ${x} ${top - 15}Z" fill="url(#xwF)"/>` : ''}</g>`; };
+  const beeren = [[13, 46], [40, 39], [70, 37], [100, 39], [127, 46], [38, 63], [70, 66], [102, 63], [20, 58], [120, 58]]
+    .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 2.6 : 3.2}" fill="#d8262b"/><circle cx="${x - .9}" cy="${y - .9}" r=".9" fill="#fff" opacity=".7"/>`).join('');
+  const ring = d => `<path d="${d}" fill="none" stroke="#0f3321" stroke-width="17" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#1b5537" stroke-width="15" stroke-dasharray="1 2.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2a7348" stroke-width="10" stroke-dasharray=".8 3" stroke-dashoffset="1.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#4c9a69" stroke-width="5" stroke-dasharray=".6 4.2" stroke-dashoffset="2.6" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 140 72" width="140" height="72"><defs>
+    <linearGradient id="xwK" x1="0" x2="1"><stop offset="0" stop-color="#e2453a"/><stop offset=".6" stop-color="#b8241d"/><stop offset="1" stop-color="#8a1712"/></linearGradient>
+    <radialGradient id="xwF" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#ffd25a"/><stop offset="1" stop-color="#f06a1f"/></radialGradient>
+    <radialGradient id="xwH"><stop offset="0" stop-color="#ffd877" stop-opacity=".75"/><stop offset="1" stop-color="#ffd877" stop-opacity="0"/></radialGradient></defs>
+    ${ring('M10 52 A60 15 0 0 1 130 52')}${C.slice(1, 3).map(kerze).join('')}${C.filter((_, i) => i === 0 || i === 3).map(kerze).join('')}
+    ${ring('M10 52 A60 15 0 0 0 130 52')}${beeren}</svg>`;
+}
 /* Die drei Festtage – nur solange sie noch kommen. */
 function festTage(){ const h = heute0(), y = h.getFullYear();
   return [[24, 'Heiligabend'], [25, '1. Weihnachtstag'], [26, '2. Weihnachtstag']]
@@ -3311,8 +3340,8 @@ function adventCard(){
   const klein = d ? (offen ? `Tür ${d} ist offen \u2713 \u00b7 Rezepte und Festtage ansehen` : `Tür ${d} wartet auf dich`)
     : 'Ab dem 1. Dezember geht jeden Tag eine Tür auf';
   return `<button class="adv-card" data-action="advent"><span class="adv-glow"></span><span class="adv-snow" aria-hidden="true">\u2744\ufe0f</span>
-    <span class="xw-kranz" aria-hidden="true">${[1,2,3,4].map(i => `<i class="${i <= k ? 'an' : ''}"></i>`).join('')}</span>
-    <span class="adv-k">${k ? k + '. Advent' : 'Weihnachten'}</span><b>${gross}</b><span class="adv-s">${klein}</span>${d ? `<span class="adv-n">${d}</span>` : ''}</button>`;
+    <span class="xw-kranz" aria-hidden="true">${kranzSvg(k)}</span>
+    <span class="adv-k">${k ? k + '. Advent' : 'Weihnachten'}</span><b>${gross}</b><span class="adv-s">${klein}</span></button>`;
 }
 function openAdvent(keep, opened){
   sheetFn = k => openAdvent(k, UI.advOpen);
@@ -3393,11 +3422,32 @@ function heartRain(){
 }
 document.addEventListener('pointerdown', e => { if (sophiaOn() && e.target.closest('button,a,.row,.rc,.tab')) heartTap(e.clientX, e.clientY, 4); }, { passive:true });
 
+/* Goldene Funken, wenn ein Türchen aufgeht */
+function goldSparks(el){
+  if (reduceMotion || !el) return; const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  for (let i = 0; i < 16; i++){
+    const e = document.createElement('span'), a = Math.PI * 2 * i / 16 + Math.random() * .4, d = 38 + Math.random() * 46;
+    e.className = 'xw-spark' + (i % 4 === 0 ? ' st' : ''); e.textContent = i % 4 === 0 ? '\u2726' : '';
+    e.style.cssText = `left:${x}px;top:${y}px;--bx:${Math.cos(a) * d}px;--by:${Math.sin(a) * d - 14}px;--bd:${.6 + Math.random() * .5}s`;
+    document.body.appendChild(e); setTimeout(() => e.remove(), 1200);
+  }
+}
+/* Lichterkette ganz oben, direkt unter der Statusleiste */
+function ensureLights(){
+  const on = adOn() && !sophiaOn() && !UI.cook, nb = $('#screen'); if (!nb) return; let l = $('#lights');
+  if (on && !l){ l = document.createElement('div'); l.id = 'lights'; l.setAttribute('aria-hidden', 'true');
+    const bulbs = []; for (let k = 0; k < 4; k++) for (const t of [.2, .5, .8]){ const i = bulbs.length;
+      bulbs.push(`<i class="c${i % 4}" style="left:${(k + t) * 25}%;top:${(2 + 28 * t * (1 - t)).toFixed(1)}px;--t:-${(i * .7 % 2.4).toFixed(1)}s"></i>`); }
+    l.innerHTML = `<svg viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 2 Q50 16 100 2 Q150 16 200 2 Q250 16 300 2 Q350 16 400 2" fill="none" stroke="#2c3a30" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>${bulbs.join('')}`;
+    nb.appendChild(l); }
+  if (!on && l) l.remove();
+}
 /* ---------- Schnee im Advent ---------- */
 function ensureSnow(){
   const on = adOn() && !sophiaOn() && !UI.cook; let s = $('#snow');
-  if (on && !s){ s = document.createElement('div'); s.id = 'snow'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = Array.from({ length:22 }, (_, i) => `<i style="--x:${(i * 47) % 100}%;--d:${6 + (i * 7) % 7}s;--t:${-(i * 1.3) % 9}s;--s:${3 + (i * 5) % 4}px"></i>`).join(''); $('#screen').appendChild(s); }
+  if (on && !s){ s = document.createElement('div'); s.id = 'snow'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = Array.from({ length:30 }, (_, i) => `<i style="--x:${(i * 47) % 100}%;--d:${10 + (i * 7) % 9}s;--t:-${((i * 1.9) % 17).toFixed(1)}s;--s:${2 + (i * 5) % 4}px;--o:${(.45 + (i * 3 % 5) / 10).toFixed(2)};--w:${((i % 5) - 2) * 12}px"></i>`).join(''); $('#screen').appendChild(s); }
   if (!on && s) s.remove();
+  ensureLights();
 }
 
 /* ---------- Neue Aktionen ---------- */
@@ -3448,7 +3498,7 @@ document.addEventListener('click', async e => {
     case 'adv-door': { const n = +t.dataset.v, d = advDay();
       if (n > d){ t.animate([{ transform:'rotate(0)' }, { transform:'rotate(-6deg)' }, { transform:'rotate(5deg)' }, { transform:'rotate(0)' }], { duration:380 }); toast(`🎅 Noch ${n - d} ${n - d === 1 ? 'Tag' : 'Tage'} Geduld!`); break; }
       const first = !(L.advent || []).includes(n); L.advent = [...new Set([...(L.advent || []), n])]; saveLocal(); UI.advOpen = n;
-      if (first){ t.classList.add('opening'); buzz([10, 30, 10]); setTimeout(() => { openAdvent(true, n); burstAt($('#advOut') || t); render(); }, 650); }
+      if (first){ t.classList.add('opening'); buzz([10, 30, 10]); setTimeout(() => { buzz(18); goldSparks(t); }, 280); setTimeout(() => { openAdvent(true, n); burstAt($('#advOut') || t); render(); }, 900); }
       else openAdvent(true, n); break; }
   } } catch(err){ toast(errText(err)); }
 });

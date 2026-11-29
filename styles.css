@@ -1243,12 +1243,12 @@ html.framed[data-emu="off"] #homebar{opacity:0}
 .adv-door.locked .ad-f{filter:saturate(.6) brightness(.85)}
 .adv-out{margin-top:16px;animation:rise .5s both}.adv-day{font-size:0.7059rem;font-weight:700;color:var(--herb);letter-spacing:.1em;text-transform:uppercase;margin:0 2px 8px}
 .adv-tip{margin-top:10px;font-weight:600;line-height:1.45;background:var(--yolk-soft)}
-#snow{position:absolute;left:0;right:0;top:0;height:320px;z-index:31;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
-.framed #snow{border-radius:53px 53px 0 0}
-#snow i{position:absolute;left:var(--x);top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 4px rgba(255,255,255,.8);animation:snowFall var(--d) linear var(--t) infinite}
+#snow{position:absolute;inset:0;z-index:31;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,rgba(0,0,0,.35));mask-image:linear-gradient(#000 55%,rgba(0,0,0,.35))}
+.framed #snow{border-radius:53px}
+#snow i{position:absolute;left:var(--x);top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 4px rgba(255,255,255,.8);opacity:var(--o,.85);animation:snowFall var(--d) linear var(--t) infinite}
 :root.advent:not([data-theme="dark"]) #snow i{background:#c9d6e2}
 @media (prefers-color-scheme: dark){:root.advent:not([data-theme="light"]) #snow i{background:#fff}}
-@keyframes snowFall{to{transform:translate(30px,330px)}}
+@keyframes snowFall{0%{transform:translate(0,0)}50%{transform:translate(var(--w),55vh)}100%{transform:translate(calc(var(--w) * -.5 + 20px),110vh)}}
 @media (prefers-reduced-motion: reduce){ #snow,.wrapped-card .wc-glow,.adv-glow{display:none} .view .stack>*,.view .list>*{animation:none} }
 .cook{grid-template-columns:minmax(0,1fr)}
 .ck-top{min-width:0}
@@ -1961,19 +1961,47 @@ html.xt-on #tabbar{z-index:1}
 /* ===================== 5.3 · Weihnachten =====================
    Adventskranz auf der Karte: vier Kerzen, so viele brennen,
    wie Adventssonntage schon vorbei sind. */
-.xw-kranz{position:relative;display:flex;gap:11px;align-items:flex-end;margin:2px 0 9px}
-.xw-kranz i{position:relative;width:9px;height:24px;border-radius:3px;opacity:.4;
-  background:linear-gradient(180deg,#f8efdd,#d8c3a0);box-shadow:inset -2px 0 0 rgba(0,0,0,.14)}
-.xw-kranz i::before{content:"";position:absolute;left:50%;top:-12px;width:9px;height:13px;margin-left:-4.5px;
-  border-radius:50% 50% 45% 45%/62% 62% 38% 38%;opacity:0;
-  background:radial-gradient(circle at 50% 72%,#fffbe8,#E8B74A 52%,#e2622b);box-shadow:0 0 12px rgba(232,183,74,.9)}
-.xw-kranz i.an{opacity:1}
-.xw-kranz i.an::before{opacity:1;animation:xwFlame 1.7s ease-in-out infinite}
-.xw-kranz i.an:nth-child(2)::before{animation-delay:-.4s}
-.xw-kranz i.an:nth-child(3)::before{animation-delay:-.9s}
-.xw-kranz i.an:nth-child(4)::before{animation-delay:-1.3s}
-@keyframes xwFlame{50%{transform:scale(1.16) translateY(-1px);filter:brightness(1.12)}}
-@media (prefers-reduced-motion: reduce){.xw-kranz i.an::before{animation:none}}
+.xw-kranz{position:absolute;right:4px;top:50%;margin:0;line-height:0;transform:translateY(-44%)}
+.xw-kranz svg{display:block;width:124px;height:auto;filter:drop-shadow(0 5px 8px rgba(0,0,0,.3))}
+.xw-kranz .aus{filter:brightness(.78) saturate(.75)}
+.xw-fl{transform-box:fill-box;transform-origin:50% 100%;animation:xwFlame 1.6s ease-in-out infinite}
+.xw-halo{animation:xwHalo 1.6s ease-in-out infinite}
+.xw-kranz g:nth-of-type(2) .xw-fl,.xw-kranz g:nth-of-type(2) .xw-halo{animation-delay:-.4s}
+.xw-kranz g:nth-of-type(3) .xw-fl,.xw-kranz g:nth-of-type(3) .xw-halo{animation-delay:-.9s}
+.xw-kranz g:nth-of-type(4) .xw-fl,.xw-kranz g:nth-of-type(4) .xw-halo{animation-delay:-1.3s}
+@keyframes xwFlame{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(1.08,1.16) rotate(3deg)}60%{transform:scale(.95,1.05) rotate(-3deg)}}
+@keyframes xwHalo{50%{opacity:.6}}
+@media (prefers-reduced-motion: reduce){.xw-fl,.xw-halo{animation:none}}
+
+/* Türchen: springt auf, Licht dahinter, goldene Funken */
+.adv-door.opening{z-index:2;animation:xwDoor .9s cubic-bezier(.3,1.5,.5,1) both}
+.adv-door.opening .ad-f{transition:transform .75s cubic-bezier(.3,1.45,.55,1) .12s}
+.adv-door.opening .ad-b{animation:xwGlow .9s ease-out both}
+@keyframes xwDoor{0%{transform:scale(1)}12%{transform:scale(.94) rotate(-2deg)}24%{transform:scale(.96) rotate(2deg)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes xwGlow{0%{box-shadow:inset 0 0 0 0 rgba(255,214,110,0)}45%{box-shadow:inset 0 0 26px 8px rgba(255,214,110,.9),0 0 26px 6px rgba(255,214,110,.55)}100%{box-shadow:inset 0 0 0 0 rgba(255,214,110,0)}}
+.xw-spark{position:fixed;z-index:9999;pointer-events:none;width:6px;height:6px;border-radius:50%;
+  background:radial-gradient(circle,#fff6d0,#f3c14d 60%,#d8961e);box-shadow:0 0 8px rgba(255,205,90,.95);
+  animation:xwSpark var(--bd) cubic-bezier(.2,.8,.2,1) forwards}
+.xw-spark.st{width:auto;height:auto;background:none;box-shadow:none;color:#ffd660;font-size:15px;line-height:1;text-shadow:0 0 8px rgba(255,205,90,.95)}
+@keyframes xwSpark{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--bx)),calc(-50% + var(--by) + 18px)) scale(1) rotate(160deg);opacity:0}}
+
+/* Lichterkette ganz oben */
+#lights{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:22px;pointer-events:none;z-index:33}
+.framed #lights{top:52px}
+#lights svg{position:absolute;left:0;top:0;width:100%;height:20px;overflow:visible}
+:root.advent[data-theme="dark"] #lights path{stroke:#55645a}
+@media (prefers-color-scheme: dark){:root.advent:not([data-theme="light"]) #lights path{stroke:#55645a}}
+#lights i{position:absolute;width:7px;height:10px;margin-left:-3.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;
+  background:var(--c);box-shadow:0 0 7px 1px var(--c);animation:xwBlink 2.4s ease-in-out var(--t) infinite}
+#lights i::before{content:"";position:absolute;left:1.5px;top:-2px;width:4px;height:3px;border-radius:1px;background:#3a4a3f}
+#lights i.c0{--c:#ff5149}#lights i.c1{--c:#ffcf4a}#lights i.c2{--c:#4ad47a}#lights i.c3{--c:#5ab4ff}
+@keyframes xwBlink{0%,100%{opacity:1}50%{opacity:.45;box-shadow:0 0 2px 0 var(--c)}}
+@media (prefers-reduced-motion: reduce){#lights i{animation:none}}
+
+/* Festlicher Startbildschirm: Schnee */
+.sp-flakes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sp-flakes i{position:absolute;left:var(--x);top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.8;animation:xwSpSnow var(--d) linear var(--t) infinite}
+@keyframes xwSpSnow{to{transform:translate(24px,110vh)}}
 
 /* Die drei Festtage */
 .fest-row{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:12px}
