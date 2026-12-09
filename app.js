@@ -829,8 +829,10 @@ function viewFamily(){
 }
 
 /* ---------- Reiter „Mehr" ---------- */
-const VERSION = '5.3.3';
+const VERSION = '5.3.4';
 const CHANGELOG = [
+  { v:'5.3.4', d:'9. Dezember 2026', items:[
+    'Behoben: Nach 5.3.3 war die ganze App nach unten verrutscht und unten lag ein breiter Balken – jetzt sitzt alles wieder richtig, oben bleibt es durchsichtig'] },
   { v:'5.3.3', d:'9. Dezember 2026', items:[
     'Behoben: Hinter Uhrzeit und Dynamic Island lag immer noch ein Farbbalken, hinter dem alles verschwand. Der ist jetzt wirklich weg – der Inhalt läuft bis ganz an den oberen Rand'] },
   { v:'5.3.2', d:'29. November 2026', items:[
