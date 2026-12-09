@@ -1372,7 +1372,6 @@ html.party:not(.banned) #views::after{content:"";position:absolute;left:0;right:
 @media (prefers-reduced-motion:reduce){.pty-conf i{animation:none}}
 /* 3.2.2 Statusleisten-Farbe für iOS 26 */
 #sbcol{display:none}
-html:not(.framed) #sbcol{display:block;position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),1px);background:var(--sb,var(--bg));z-index:1000;pointer-events:none}
 /* 3.2.4: Ladebildschirm in App-Farbe – das iPhone übernimmt die Farbe beim Start für den Bereich hinter Uhrzeit/Akku */
 #splash,.halloween #splash,.advent #splash{background:var(--bg)}
 .sp-glow{background:radial-gradient(circle,color-mix(in srgb,var(--herb) 22%,transparent),transparent 65%)}
@@ -2027,3 +2026,6 @@ html.xt-on #tabbar{z-index:1}
 :root[data-theme="dark"] #sky{opacity:0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #sky{opacity:0}}
 .framed #sky{display:none}
+
+/* 5.3.3: Oben wirklich nichts – kein Farbstreifen, kein Verlauf hinter Uhrzeit und Dynamic Island (wie in der Bastelraum-App) */
+#sbcol,#sky,#topfade{display:none!important}

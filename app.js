@@ -829,8 +829,10 @@ function viewFamily(){
 }
 
 /* ---------- Reiter „Mehr" ---------- */
-const VERSION = '5.3.2';
+const VERSION = '5.3.3';
 const CHANGELOG = [
+  { v:'5.3.3', d:'9. Dezember 2026', items:[
+    'Behoben: Hinter Uhrzeit und Dynamic Island lag immer noch ein Farbbalken, hinter dem alles verschwand. Der ist jetzt wirklich weg – der Inhalt läuft bis ganz an den oberen Rand'] },
   { v:'5.3.2', d:'29. November 2026', items:[
     'Neu: Ganz oben ist jetzt nichts mehr: Die App beginnt am echten Bildschirmrand, hinter Uhrzeit und Dynamic Island ist alles durchsichtig, kein Balken und kein Rand',
     'Neu: Neuer Schnee: drei Ebenen, weiche Flocken und ein Wind, der auf- und abschwillt. Er fällt jetzt von ganz oben über die Dynamic Island hinweg',
