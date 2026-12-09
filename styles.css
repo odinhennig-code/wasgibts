@@ -2027,13 +2027,3 @@ html.xt-on #tabbar{z-index:1}
 :root[data-theme="dark"] #sky{opacity:0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #sky{opacity:0}}
 .framed #sky{display:none}
-
-/* 5.3.3: Oben wirklich nichts – kein Farbstreifen, kein Verlauf hinter Uhrzeit und Dynamic Island (wie in der Bastelraum-App) */
-#sky,#topfade{display:none!important}
-/* Der Streifen bleibt als Halt fürs iPhone-Layout (ohne ihn rutscht alles nach unten), ist aber unsichtbar */
-html:not(.framed) #sbcol{background:transparent!important}
-/* 5.3.5: Keine Leiste mehr, die beim Runterscrollen unter der Dynamic Island einblendet */
-#navbar{display:none!important}
-/* 5.3.6: Lichterkette hängt ganz oben am Bildschirmrand, über Uhrzeit und Dynamic Island */
-html:not(.framed) #lights{top:2px}
-.framed #lights{top:6px}
