@@ -2034,3 +2034,6 @@ html.xt-on #tabbar{z-index:1}
 html:not(.framed) #sbcol{background:transparent!important}
 /* 5.3.5: Keine Leiste mehr, die beim Runterscrollen unter der Dynamic Island einblendet */
 #navbar{display:none!important}
+/* 5.3.6: Lichterkette hängt ganz oben am Bildschirmrand, über Uhrzeit und Dynamic Island */
+html:not(.framed) #lights{top:2px}
+.framed #lights{top:6px}

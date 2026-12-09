@@ -829,8 +829,10 @@ function viewFamily(){
 }
 
 /* ---------- Reiter „Mehr" ---------- */
-const VERSION = '5.3.5';
+const VERSION = '5.3.6';
 const CHANGELOG = [
+  { v:'5.3.6', d:'9. Dezember 2026', items:[
+    'Schöner: Die Lichterkette hängt jetzt ganz oben am Bildschirmrand, quer über Uhrzeit und Dynamic Island'] },
   { v:'5.3.5', d:'9. Dezember 2026', items:[
     'Weg: Die Leiste mit Titel und Profilbild, die beim Runterscrollen unter der Dynamic Island auftauchte, gibt es nicht mehr – oben bleibt alles frei'] },
   { v:'5.3.4', d:'9. Dezember 2026', items:[
