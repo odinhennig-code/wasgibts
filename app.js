@@ -829,8 +829,10 @@ function viewFamily(){
 }
 
 /* ---------- Reiter „Mehr" ---------- */
-const VERSION = '5.3.6';
+const VERSION = '5.3.7';
 const CHANGELOG = [
+  { v:'5.3.7', d:'9. Dezember 2026', items:[
+    'Behoben: Unten lag ein leerer Balken, die Leiste mit Heute, Kühlschrank usw. schwebte zu hoch und der Inhalt wurde abgeschnitten. Ein iPhone-Fehler bei Web-Apps hat den Bildschirm zu klein gemessen – die App misst jetzt selbst nach'] },
   { v:'5.3.6', d:'9. Dezember 2026', items:[
     'Schöner: Die Lichterkette hängt jetzt ganz oben am Bildschirmrand, quer über Uhrzeit und Dynamic Island'] },
   { v:'5.3.5', d:'9. Dezember 2026', items:[
@@ -4047,3 +4049,24 @@ function endXTour(done){
   el.classList.add('out'); document.documentElement.classList.remove('xt-on'); setTimeout(() => el.remove(), 360);
   if (done){ go('home'); setTimeout(() => { burst(innerWidth / 2, innerHeight / 2.6); toast(X3('Fertig! Viel Spaß beim Kochen 🎉','All done! Have fun cooking 🎉','Готово! Приятной готовки 🎉')); }, 420); }
 }
+
+/* 5.3.7: iPhone-Web-App-Fehler – nach der Tastatur (oder beim Start) bleibt der Bildschirm zu klein,
+   alles rutscht hoch und unten bleibt ein leerer Balken. Lösung: den vollen Bildschirm neu messen lassen. */
+(() => {
+  if (document.documentElement.classList.contains('framed')) return;
+  let maxVH = window.innerHeight;
+  const typing = () => { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable); };
+  function heal(){
+    maxVH = Math.max(maxVH, window.innerHeight, screen.height || 0);
+    if (typing() || maxVH - window.innerHeight <= 4) return;
+    const st = document.getElementById('stage'); if (!st) return;
+    const v = document.querySelector('#views .view'), top = v ? v.scrollTop : 0;
+    st.style.display = 'none'; void st.offsetHeight; st.style.display = '';
+    if (v) v.scrollTop = top;
+  }
+  addEventListener('resize', () => { if (!typing()) maxVH = Math.max(maxVH, window.innerHeight); setTimeout(heal, 150); });
+  document.addEventListener('focusout', () => setTimeout(heal, 160));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(heal, 200); });
+  addEventListener('pageshow', () => setTimeout(heal, 200));
+  setTimeout(heal, 400); setTimeout(heal, 1500);
+})();
