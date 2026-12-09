@@ -829,8 +829,10 @@ function viewFamily(){
 }
 
 /* ---------- Reiter „Mehr" ---------- */
-const VERSION = '5.3.4';
+const VERSION = '5.3.5';
 const CHANGELOG = [
+  { v:'5.3.5', d:'9. Dezember 2026', items:[
+    'Weg: Die Leiste mit Titel und Profilbild, die beim Runterscrollen unter der Dynamic Island auftauchte, gibt es nicht mehr – oben bleibt alles frei'] },
   { v:'5.3.4', d:'9. Dezember 2026', items:[
     'Behoben: Nach 5.3.3 war die ganze App nach unten verrutscht und unten lag ein breiter Balken – jetzt sitzt alles wieder richtig, oben bleibt es durchsichtig'] },
   { v:'5.3.3', d:'9. Dezember 2026', items:[

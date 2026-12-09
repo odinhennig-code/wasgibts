@@ -2032,3 +2032,5 @@ html.xt-on #tabbar{z-index:1}
 #sky,#topfade{display:none!important}
 /* Der Streifen bleibt als Halt fürs iPhone-Layout (ohne ihn rutscht alles nach unten), ist aber unsichtbar */
 html:not(.framed) #sbcol{background:transparent!important}
+/* 5.3.5: Keine Leiste mehr, die beim Runterscrollen unter der Dynamic Island einblendet */
+#navbar{display:none!important}
